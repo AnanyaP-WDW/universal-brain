@@ -24,7 +24,8 @@ from neuraltrain.pretrain.tokenizer import Tokenizer
 from neuraltrain.pretrain.utils import FeatureSpec
 
 from . import launch
-from .checkpoints import on_device
+from .checkpoints import load_encoder, on_device, resolve
+from .processor import load_processor
 
 _FMRI_SPEC = {"kind": "continuous", "in_dim": 8, "shape": (8, 6), "frequency": 1.0}
 
@@ -422,3 +423,23 @@ def test_on_device_encoders_keep_the_tokens_and_the_budget(
     with torch.no_grad():
         expected = fmri(x := torch.randn(3, 8, 5))
         torch.testing.assert_close(on_device(fmri, progress=False)(x), expected)
+
+
+def test_models_are_sizes_or_local_checkpoints(tmp_path: Path) -> None:
+    assert resolve("tiny") == ("hf://facebook/universal-brain-tiny", None)
+    assert resolve("xtiny", "v0.1")[0] == "hf://facebook/universal-brain-xtiny@v0.1"
+    release = tmp_path / "release"
+    release.mkdir()
+    (release / "config.json").write_text("{}")
+    assert resolve(release) == (release, None)
+    run = tmp_path / "run"
+    (run / "epochs").mkdir(parents=True)
+    (run / "config.yaml").write_text("{}")
+    (ckpt := run / "epochs" / "epoch=119.ckpt").touch()
+    assert resolve(str(ckpt)) == (ckpt, run / "config.yaml")
+    with pytest.raises(ValueError, match="released sizes only"):
+        resolve(release, "v0.1")
+    for load in (load_encoder, load_processor):
+        for model in ("large", "hf://facebook/universal-brain-tiny", tmp_path / "x"):
+            with pytest.raises(ValueError, match="must be one of"):
+                load(model, device="eeg")

@@ -7,8 +7,8 @@
 """Universal Brain Model: one foundation model for EEG, MEG, iEEG, fMRI and fNIRS
 recordings.
 
-:func:`load_encoder` loads the released encoder (:data:`RELEASE`), and
-:func:`load_processor` its inputs from a recording; :mod:`.launch`
+:func:`load_encoder` loads a released encoder (``load_encoder("tiny", device="eeg")``),
+and :func:`load_processor` its inputs from a recording; :mod:`.launch`
 combines the pretraining configs of ``configs/``. The NeuralBench models of the encoders
 ship with NeuralBench (``universal_brain_<device>``)."""
 
@@ -16,7 +16,7 @@ from ._no_triton import skip_moe_kernels
 
 skip_moe_kernels()
 
-from .checkpoints import RELEASE, load_encoder  # noqa: E402
+from .checkpoints import SIZES, load_encoder  # noqa: E402
 from .processor import Processor, load_processor  # noqa: E402
 
-__all__ = ["RELEASE", "Processor", "load_encoder", "load_processor"]
+__all__ = ["SIZES", "Processor", "load_encoder", "load_processor"]

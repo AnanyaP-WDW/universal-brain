@@ -59,7 +59,7 @@ Notebooks that run on a CPU in a few minutes, with Universal Brain Model Tiny:
 ## Installation
 
 ```bash
-pip install git+https://github.com/facebookresearch/universal-brain
+pip install universal-brain
 ```
 
 Python 3.12 or later; this installs the [neuroai](https://github.com/facebookresearch/neuroai) packages 0.5.0, and the weights download from the [Hugging Face Hub](https://huggingface.co/facebook/universal-brain-base) on first use, with no login.
@@ -74,8 +74,8 @@ import torch
 from universal_brain import load_encoder, load_processor
 
 path = mne.datasets.sample.data_path() / "MEG" / "sample" / "sample_audvis_raw.fif"
-processor = load_processor(device="eeg")
-encoder = load_encoder(device="eeg")  # Base, the default
+processor = load_processor("base", device="eeg")
+encoder = load_encoder("base", device="eeg")
 
 inputs = processor(path, starts=[0, 8, 16], duration=8)  # three 8-s windows
 with torch.no_grad():
@@ -83,7 +83,7 @@ with torch.no_grad():
 embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
 ```
 
-`device` is `"eeg"`, `"meg"`, `"ieeg"`, `"fnirs"` or `"fmri"`; `load_encoder("hf://facebook/universal-brain-small@v0.1", device=...)` loads another size at a pinned version.
+`device` is `"eeg"`, `"meg"`, `"ieeg"`, `"fnirs"` or `"fmri"`, and the model a released size, `"xtiny"`, `"tiny"`, `"small"` or `"base"` (`revision=` pins a Hub revision), or the path of a local checkpoint: a downloaded release or one of your pretraining runs.
 
 <details>
 <summary><b>Expected inputs</b>: to pass tensors without <code>load_processor</code></summary>
